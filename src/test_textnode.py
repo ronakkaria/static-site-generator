@@ -1,5 +1,5 @@
 import unittest
-from textnode import TextNode, TextType
+from textnode import TextNode, TextType, split_nodes_delimiter
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
@@ -48,6 +48,46 @@ class TestTextNode(unittest.TestCase):
         self.assertEqual(html_node.props["src"], "www.google.com")
         self.assertIn("alt", html_node.props)
         self.assertEqual(html_node.props["alt"], "An image")
+
+
+class TestSplitNodesDelimiter(unittest.TestCase):
+    def test_split_nodes_delimiter(self):
+        node = TextNode("This is text with a `code block` word", TextType.TEXT)
+        new_nodes = split_nodes_delimiter([node], "`", TextType.CODE)
+
+        self.assertEqual(len(new_nodes), 3)
+
+        self.assertEqual(new_nodes[0].text, "This is text with a ")
+        self.assertEqual(new_nodes[0].text_type, TextType.TEXT)
+
+        self.assertEqual(new_nodes[1].text, "code block")
+        self.assertEqual(new_nodes[1].text_type, TextType.CODE)
+
+        self.assertEqual(new_nodes[2].text, " word")
+        self.assertEqual(new_nodes[2].text_type, TextType.TEXT)
+
+        node = TextNode("**starts with bold** and then some text **and some bold again** with some text", TextType.TEXT)
+        new_nodes = split_nodes_delimiter([node], "**", TextType.BOLD)
+
+        self.assertEqual(len(new_nodes), 4)
+
+        self.assertEqual(new_nodes[0].text, "starts with bold")
+        self.assertEqual(new_nodes[0].text_type, TextType.BOLD)
+
+        self.assertEqual(new_nodes[3].text, " with some text")
+        self.assertEqual(new_nodes[3].text_type, TextType.TEXT)
+
+
+        node = TextNode("this _has odd number of delimiters_ so there_", TextType.TEXT)
+        with self.assertRaises(Exception):
+            new_nodes = split_nodes_delimiter([node], "_", TextType.ITALIC)
+
+        node = TextNode("a link should **not** be split", TextType.LINK)
+        new_nodes = split_nodes_delimiter([node], "**", TextType.BOLD)
+
+        self.assertEqual(len(new_nodes), 1)
+        self.assertEqual(new_nodes[0].text_type, TextType.LINK)
+        self.assertEqual(new_nodes[0].text, "a link should **not** be split")
 
 if __name__ == "__main__":
     unittest.main()
