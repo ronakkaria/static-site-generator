@@ -69,10 +69,51 @@ def split_nodes_delimiter(old_nodes, delimiter, text_type):
 
     return new_nodes
 
+markdown_image_regex = r'!\[([^\[\]]*)\]\(([^\(\)]*)\)'
+markdown_link_regex = r'(?<!\!)\[([^\[\]]*)\]\(([^\(\)]*)\)'
+
+def split_nodes_image(old_nodes):
+    new_nodes = []
+    for node in old_nodes:
+        if node.text_type != TextType.TEXT:
+            new_nodes.append(node)
+            continue
+        
+        split = re.split(markdown_image_regex, node.text)
+        for index, item in enumerate(split):
+            if not item: continue
+            if index % 3 == 2: continue
+            if index % 3 == 1:
+                new_nodes.append(TextNode(item, TextType.IMAGE, split[index+1]))
+            else:
+                new_nodes.append(TextNode(item, TextType.TEXT))
+
+    return new_nodes
+
+
+def split_nodes_link(old_nodes):
+    new_nodes = []
+    for node in old_nodes:
+        if node.text_type != TextType.TEXT:
+            new_nodes.append(node)
+            continue
+
+        split = re.split(markdown_link_regex, node.text)
+        for index, item in enumerate(split):
+            if not item: continue
+            if index % 3 == 2: continue
+            if index % 3 == 1:
+                new_nodes.append(TextNode(item, TextType.LINK, split[index+1]))
+            else:
+                new_nodes.append(TextNode(item, TextType.TEXT))
+
+    return new_nodes
+
+
 
 def extract_markdown_images(text):
-    return re.findall(r'!\[([^\[\]]*)\]\(([^\(\)]*)\)', text)
+    return re.findall(markdown_image_regex, text)
 
 def extract_markdown_links(text):
-    return re.findall(r'(?<!\!)\[([^\[\]]*)\]\(([^\(\)]*)\)', text)
+    return re.findall(markdown_link_regex, text)
 
