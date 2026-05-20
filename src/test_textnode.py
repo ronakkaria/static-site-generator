@@ -1,5 +1,5 @@
 import unittest
-from textnode import TextNode, TextType, split_nodes_delimiter
+from textnode import TextNode, TextType, split_nodes_delimiter, extract_markdown_images, extract_markdown_links
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
@@ -88,6 +88,36 @@ class TestSplitNodesDelimiter(unittest.TestCase):
         self.assertEqual(len(new_nodes), 1)
         self.assertEqual(new_nodes[0].text_type, TextType.LINK)
         self.assertEqual(new_nodes[0].text, "a link should **not** be split")
+
+
+class TestExtractMarkdownLinksAndImages(unittest.TestCase):
+    def test_markdown_images(self):
+        result = extract_markdown_images("This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)")
+
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0][0], "rick roll")
+        self.assertEqual(result[0][1], "https://i.imgur.com/aKaOqIh.gif")
+
+        self.assertEqual(result[1][0], "obi wan")
+        self.assertEqual(result[1][1], "https://i.imgur.com/fJRm4Vk.jpeg")
+
+        result = extract_markdown_images("This is a text with a [link](https://www.google.com)")
+        self.assertEqual(len(result), 0)
+
+    def test_markdown_links(self):
+        result = extract_markdown_links("This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)")
+
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0][0], "to boot dev")
+        self.assertEqual(result[0][1], "https://www.boot.dev")
+
+        self.assertEqual(result[1][0], "to youtube")
+        self.assertEqual(result[1][1], "https://www.youtube.com/@bootdotdev")
+
+        result = extract_markdown_links("This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)")
+        self.assertEqual(len(result), 0)
+
+
 
 if __name__ == "__main__":
     unittest.main()
