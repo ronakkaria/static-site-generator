@@ -1,6 +1,7 @@
 import unittest
 from htmlnode import HTMLNode
 from leafnode import LeafNode
+from parentnode import ParentNode
 
 class TestHtmlNode(unittest.TestCase):
     def test_nil_props_to_html(self):
@@ -29,6 +30,19 @@ class TestLeafNode(unittest.TestCase):
         node = LeafNode("div", "Hello, man", {"onClick": "() => {}"})
         self.assertEqual(node.to_html(), '<div onClick="() => {}">Hello, man</div>')
 
+
+class TestParentNode(unittest.TestCase):
+    def test_parent_node_to_html(self):
+        node = ParentNode(
+            "p",
+            [
+                LeafNode("b", "Bold text"),
+                LeafNode(None, "Normal text"),
+                LeafNode("i", "italic text"),
+                ParentNode("a", [LeafNode(None, "Some link")], props={"href": "www.google.com"})
+            ]
+        )
+        self.assertEqual(node.to_html(), '<p><b>Bold text</b>Normal text<i>italic text</i><a href="www.google.com">Some link</a></p>')
 
 if __name__ == "__main__":
     unittest.main()
