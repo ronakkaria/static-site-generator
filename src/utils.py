@@ -76,3 +76,7 @@ def text_to_textnodes(text):
     new_nodes = split_nodes_image(new_nodes)
 
     return new_nodes
+
+
+def markdown_to_blocks(markdown):
+    return list(filter(lambda y: y != "", map(lambda x: x.strip(), markdown.split('\n\n'))))
