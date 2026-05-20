@@ -14,9 +14,9 @@ class HTMLNode():
 
         attr_str = ""
         for attr in self.props.keys():
-            attr_str += f'{attr}="{self.props[attr]}" '
+            attr_str += f' {attr}="{self.props[attr]}"'
 
-        return attr_str[:-1]
+        return attr_str
 
     def __repr__(self):
         print({
