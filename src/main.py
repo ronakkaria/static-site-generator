@@ -1,5 +1,6 @@
 import os
 import shutil
+import sys
 from block_utils import markdown_to_html_node, extract_title
 
 def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
@@ -28,8 +29,11 @@ def generate_page(from_path, template_path, dest_path):
     title = extract_title(md)
     html = markdown_to_html_node(md).to_html()
 
+    basepath = '/' if len(sys.argv) <= 1 else sys.argv[1]
     content = template.replace("{{ Title }}", title)
     content = content.replace("{{ Content }}", html)
+    content = content.replace('src="/', f'src="{basepath}')
+    content = content.replace('href="/', f'href="{basepath}')
 
     os.makedirs(os.path.join(*dest_path.split("/")[:-1]), exist_ok=True)
     with open(dest_path, 'w') as f:
@@ -52,9 +56,10 @@ def mirror_dir_contents(src_dir, target_dir):
 
 
 
-def main():
-     mirror_dir_contents('static', 'public')
-     generate_pages_recursive('content', 'template.html', 'public')
+def main(): 
+     target = 'public' if len(sys.argv) <= 2 else sys.argv[2]
+     mirror_dir_contents('static', target)
+     generate_pages_recursive('content', 'template.html', target)
 
 if __name__ == "__main__":
     main()
