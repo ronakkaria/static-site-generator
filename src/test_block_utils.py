@@ -1,5 +1,5 @@
 import unittest
-from block_utils import markdown_to_blocks, block_to_block_type, BlockType, block_to_html_node, markdown_to_html_node
+from block_utils import markdown_to_blocks, block_to_block_type, BlockType, block_to_html_node, markdown_to_html_node, extract_title
 from parentnode import ParentNode
 from leafnode import LeafNode
 
@@ -154,6 +154,18 @@ the **same** even with inline stuff
             html,
             "<div><pre><code>This is text that _should_ remain\nthe **same** even with inline stuff\n</code></pre></div>",
         )
+
+
+class TestExtractTitle(unittest.TestCase):
+    def test_extract_title_error(self):
+        md = "see\n## something is wrong"
+        with self.assertRaises(Exception):
+            extract_title(md)
+
+        md ="see\n# something is right "
+        title = extract_title(md)
+        self.assertEqual(title, "something is right")
+
 
 
 if __name__ == "__main__":

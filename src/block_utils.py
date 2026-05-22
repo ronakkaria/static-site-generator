@@ -76,3 +76,15 @@ def markdown_to_html_node(markdown):
     blocks = markdown_to_blocks(markdown)
 
     return ParentNode('div', [block_to_html_node(block) for block in blocks])
+
+
+def extract_title(markdown):
+    lines = markdown.split('\n')
+    title = None
+    for line in lines:
+        if len(line) > 0 and line.startswith('# '):
+            title = line[2:].strip()
+    if title is None:
+        raise Exception("no title in the markdown")
+
+    return title
