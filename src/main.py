@@ -2,6 +2,18 @@ import os
 import shutil
 from block_utils import markdown_to_html_node, extract_title
 
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    for item in os.listdir(dir_path_content):
+        path = os.path.join(dir_path_content, item)
+        if os.path.isfile(path):
+            if not item.endswith('.md'): continue
+            name_without_ext = item[:-3]
+            generate_page(path, template_path, os.path.join(dest_dir_path, name_without_ext + '.html'))
+
+        else:
+            generate_pages_recursive(path, template_path, os.path.join(dest_dir_path, item))
+
+
 def generate_page(from_path, template_path, dest_path):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
@@ -42,7 +54,7 @@ def mirror_dir_contents(src_dir, target_dir):
 
 def main():
      mirror_dir_contents('static', 'public')
-     generate_page('content/index.md', 'template.html', 'public/index.html')
+     generate_pages_recursive('content', 'template.html', 'public')
 
 if __name__ == "__main__":
     main()
