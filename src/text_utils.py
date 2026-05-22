@@ -77,3 +77,10 @@ def text_to_textnodes(text):
 
     return new_nodes
 
+def text_to_htmlnodes(text):
+    nodes = text_to_textnodes(text)
+    html_nodes = []
+    for node in nodes:
+        html_nodes.append(node.to_html_node())
+    return html_nodes
+

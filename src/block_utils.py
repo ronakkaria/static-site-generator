@@ -1,4 +1,8 @@
 from enum import Enum
+from parentnode import ParentNode
+from leafnode import LeafNode
+from textnode import TextNode, TextType
+from text_utils import text_to_htmlnodes
 import re
 
 class BlockType(Enum):
@@ -41,3 +45,34 @@ def block_to_block_type(block_text):
     return BlockType.PARAGRAPH
 
 
+
+
+def block_to_html_node(block_text):
+    block_type = block_to_block_type(block_text)
+
+    match block_type:
+        case BlockType.PARAGRAPH:
+            return ParentNode('p', text_to_htmlnodes(block_text.replace('\n', ' ')))
+        case BlockType.HEADING:
+            heading_number = len(re.findall(r'^#*', block_text.split('\n')[0])[0])
+            return ParentNode(f'h{heading_number}', text_to_htmlnodes(block_text[heading_number + 1:]))
+        case BlockType.CODE:
+            return ParentNode('pre', [LeafNode('code', block_text[4:-3])])
+        case BlockType.QUOTE:
+            lines = block_text.split('\n')
+            quote = " ".join([l.lstrip('>').strip() for l in lines])
+            children = text_to_htmlnodes(quote)
+            return ParentNode('blockquote', children)
+        case BlockType.UNORDERED_LIST:
+            children = [ParentNode('li', text_to_htmlnodes(line[2:])) for line in block_text.split('\n')]
+            return ParentNode('ul', children)
+        case BlockType.ORDERED_LIST:
+            children = [ParentNode('li', text_to_htmlnodes(re.sub(r'^\d+\.\s', '', line))) for line in block_text.split('\n')]
+            return ParentNode('ol', children)
+
+
+
+def markdown_to_html_node(markdown):
+    blocks = markdown_to_blocks(markdown)
+
+    return ParentNode('div', [block_to_html_node(block) for block in blocks])
